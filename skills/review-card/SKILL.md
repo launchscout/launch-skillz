@@ -21,6 +21,8 @@ return findings without PR comments, tags, or board transitions.
    [rule groups](references/rule-groups.md). If the project selects the
    `elixir-phoenix` profile, use [Elixir preferences](references/elixir-phoenix/preferences.md)
    and [Elixir rule groups](references/elixir-phoenix/rule-groups.md) instead.
+   Load any skill a rule group names, such as `writing`. If it isn't installed,
+   report a configuration error; don't skip or improvise the group.
 3. Accept a direct GitHub PR URL, or resolve the supplied card through available
    Launch Box tools. Read its description, plan, comments, suggested branch,
    repository links, and board placement. If multiple PRs are linked, select the
@@ -60,9 +62,9 @@ otherwise, or a mixture. Inherit the environment's model; do not require a named
 provider, model selector, or a particular concurrency limit. The main agent judges
 all findings regardless of execution mode.
 
-Each pass receives the full rule group, relevant preferences, checkout path,
-reviewed SHA and base, PR title and description, and diff or per-file diff
-instructions.
+Each pass receives the full rule group, the full text of any skill it names,
+relevant preferences, checkout path, reviewed SHA and base, PR title and
+description, and diff or per-file diff instructions.
 
 Passes are conservative and flag only concrete issues a reviewer would act on,
 except for groups marked `Findings: every instance`. Those passes check every

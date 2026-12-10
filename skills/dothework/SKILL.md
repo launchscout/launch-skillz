@@ -52,6 +52,9 @@ not claim to have fetched a card, pushed code, or handed off review.
 
 ## Implement and validate
 
+Load the `writing` skill before writing code and follow it for every comment,
+doc, and name you write. If it isn't installed, say so and continue.
+
 Read relevant architecture and domain documentation. Research technical unknowns
 using official sources when available. Resolve product/design gaps that materially
 affect behavior; proceed with established conventions for routine choices.
@@ -81,9 +84,12 @@ affected checks and the final gate before declaring completion.
   short code. Do not add attribution trailers unless requested or required by
   the project. Stage only task-owned changes.
 - After the first meaningful commit, push the branch and open a PR (draft while
-  implementation is incomplete), or update the existing PR. Include the card
-  code in its title, explain the change, and report actual validation. Use a
-  structured API body or a temporary body file for multiline prose.
+  implementation is incomplete), or update the existing PR. Write the title and
+  description following the `writing` skill. Include the card code in the title
+  and state the actual validation in one sentence. Use a structured API body or
+  a temporary body file for multiline prose.
+- Before marking the PR ready, check the branch diff, PR title, and description
+  against the `writing` skill as a reviewer would, and fix every finding.
 - Push subsequent commits. Before handoff, confirm the final checks passed,
   required formatting changes are committed, and the PR contains the final head.
   Mark the PR ready only when the work is ready for review.

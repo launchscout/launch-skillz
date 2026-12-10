@@ -8,6 +8,7 @@ Reusable development workflows packaged as standard
 | --- | --- | --- |
 | `dothework` | Take a Launch Box card through implementation, tests, a GitHub PR, and review handoff | Repository shell, Git, GitHub access, Launch Box tools |
 | `review-card` | Review a card's PR or a direct GitHub PR, consolidate findings, and publish comments | Repository shell, Git, GitHub access; Launch Box for card input |
+| `writing` | Write and review comments, docs, names, and PR titles and descriptions concisely; used by `dothework` and `review-card` | None |
 | `record-demo` | Rehearse, record, trim, inspect, and optionally attach a captioned demo | Browser automation with recording and image inspection, ffmpeg/ffprobe; Launch Box for card attachment |
 
 ## Install when ready
@@ -15,7 +16,7 @@ Reusable development workflows packaged as standard
 From a consuming project, with this repository checked out beside it:
 
 ```sh
-npx skills add ../launch-skillz --skill dothework review-card record-demo --agent codex claude-code
+npx skills add ../launch-skillz --skill dothework review-card writing record-demo --agent codex claude-code
 ```
 
 The [Skills CLI](https://github.com/vercel-labs/skills) supports project installs
@@ -71,8 +72,9 @@ The name `review-card` is retained so it can coexist with an existing
 Keep app startup, tests, credentials, board identity, seeded data, and reset
 implementation in the consuming project. Keep reusable procedures and resources
 inside each skill so installing just one skill does not break its references.
-Do not add absolute workstation paths or links to sibling skills as mandatory
-dependencies. Examples may contain fields for the consuming project to fill in;
+Do not add absolute workstation paths. The one sibling dependency is `writing`,
+which `dothework` and `review-card` load by name rather than by path; install it
+with them. Examples may contain fields for the consuming project to fill in;
 the installed skill entrypoints must be usable without editing them.
 
 The demo helpers include optional LiveView waiting and
