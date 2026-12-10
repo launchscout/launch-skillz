@@ -41,9 +41,10 @@ the PR or card was inspected when it was not available.
 
 Create a temporary clone/worktree owned by this review. Fetch the actual PR head
 and base (including fork PRs); `gh pr checkout NUMBER --repo OWNER/REPO` in a
-temporary clone is one option. Capture the head SHA and base ref, verify the
-checkout HEAD matches, and review the merge-base diff. Do not switch or reset
-the user's working branch. Load applicable instructions from the review checkout.
+temporary clone is one option. Capture the head SHA, base ref, PR title, and PR
+description, verify the checkout HEAD matches, and review the merge-base diff.
+Do not switch or reset the user's working branch. Load applicable instructions
+from the review checkout.
 
 For a small diff, provide it inline to review passes. For a large diff (roughly
 100 KB or more), supply a changed-file list and have passes read per-file diffs
@@ -60,8 +61,19 @@ provider, model selector, or a particular concurrency limit. The main agent judg
 all findings regardless of execution mode.
 
 Each pass receives the full rule group, relevant preferences, checkout path,
-reviewed SHA and base, and diff or per-file diff instructions. Include this boundary
-verbatim in delegated prompts and apply it during local passes:
+reviewed SHA and base, PR title and description, and diff or per-file diff
+instructions.
+
+Passes are conservative and flag only concrete issues a reviewer would act on,
+except for groups marked `Findings: every instance`. Those passes check every
+added comment, doc, name, and line of prose, plus the PR title and description.
+They return one finding per location, including low and medium severity, even
+when the same problem repeats. Each finding quotes the offending text and proposes
+a rewrite. Never cap the count, report only the worst examples, or write "and
+similar elsewhere".
+
+Include this boundary verbatim in delegated prompts and apply it during local
+passes:
 
 > Review passes are read-only. Inspect local files, searches, diffs, logs, and
 > documentation only. Do not modify files, run tests or installs, commit, push,
@@ -78,7 +90,8 @@ Use `critical`, `high`, `medium`, or `low` severity and paths relative to the re
 Choose a relevant added diff line when possible. If no added line can represent
 a real omission or deletion-related defect, retain the finding with `line: null`
 for the summary. Do not invent a line or drop a valid finding merely to make it
-fit an inline comment. Empty findings are `{"findings": []}`.
+fit an inline comment. Findings on the PR title or description use
+`"file": "PR description"` and `"line": null`. Empty findings are `{"findings": []}`.
 
 ## Judge the results
 
@@ -90,6 +103,12 @@ priority guides attention; it does not automatically determine issue severity.
 Project conventions and documented exceptions take precedence over profile
 preferences. Do not claim TDD was absent merely because squashed history hides it.
 
+The nitpick and severity filters do not apply to findings from groups marked
+`Findings: every instance`. Keep each one that quotes the offending text and
+proposes a rewrite. Keep every location: never merge findings at different lines,
+trim them to the top few, or cap their count. Drop only exact duplicates (same
+file and line) and false positives.
+
 ## Publish and finish
 
 1. Before publishing, recheck the PR head. If it changed, inspect the update and
@@ -98,11 +117,16 @@ preferences. Do not claim TDD was absent merely because squashed history hides i
    SHA and defer publication rather than chasing it indefinitely.
 2. With no findings and all applicable passes complete, post one concise clean
    review comment. Do not claim tests passed: this review is read-only. With
-   findings, post each inline against the reviewed commit where a valid anchor
-   exists, and post one summary listing the findings.
-3. Include the full issue and suggestion for any finding that cannot be attached
-   inline. GitHub rejecting an anchor must not lose the finding. Use structured
-   arguments or a body file for comment text, not shell-interpolated prose.
+   findings, submit one PR review against the reviewed commit: an inline comment
+   for each finding with a valid anchor, and a body that summarizes all findings
+   and gives the full issue and suggestion for those without one. Posting each
+   comment as its own request trips GitHub's "submitted too quickly" limit once a
+   review has many findings.
+3. GitHub rejecting the review or an anchor must not lose a finding. If the review
+   is rejected, post every finding in full as plain PR comments instead. Split a
+   body over GitHub's 65,536-character limit between findings into follow-up
+   comments. Use structured arguments or a body file for comment text, not
+   shell-interpolated prose.
 4. After a timeout or ambiguous response, inspect existing comments before
    retrying so the review is not duplicated. Report partial posting failures;
    do not mark review complete while findings remain unpublished.
